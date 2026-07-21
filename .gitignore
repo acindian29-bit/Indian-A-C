@@ -55,4 +55,6 @@ package-lock.json
 
 # Netlify
 .netlify/
+netlify/functions/*/
+!netlify/functions/api.py
 

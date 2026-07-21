@@ -1,8 +1,10 @@
 [build]
   publish = "."
-  command = "echo 'Static site - no build needed'"
+  command = "pip install -r requirements.txt serverless-wsgi -t netlify/functions/ 2>/dev/null || pip install flask flask-cors cryptography flask-login flask-sqlalchemy werkzeug fpdf2 serverless-wsgi -t netlify/functions/"
 
-# Security Headers
+[build.environment]
+  PYTHON_VERSION = "3.11"
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -11,58 +13,22 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# Redirects: API calls go to the Flask backend (deploy separately on Render/VPS)
-# UPDATE the "to" URLs below with your actual backend URL after deploying server.py
-
-[[redirects]]
-  from = "/api/auth/*"
-  to = "https://indian-ac-server.onrender.com/api/auth/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/encrypt"
-  to = "https://indian-ac-server.onrender.com/api/encrypt"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/decrypt"
-  to = "https://indian-ac-server.onrender.com/api/decrypt"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/attendance/*"
-  to = "https://indian-ac-server.onrender.com/api/attendance/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/geo"
-  to = "https://indian-ac-server.onrender.com/api/geo"
-  status = 200
-  force = true
-
+# All API routes -> Netlify Function
 [[redirects]]
   from = "/api/*"
-  to = "https://indian-ac-server.onrender.com/api/:splat"
+  to = "/.netlify/functions/api/:splat"
   status = 200
   force = true
 
+# All billing routes -> Netlify Function
 [[redirects]]
   from = "/billing/*"
-  to = "https://indian-ac-server.onrender.com/billing/:splat"
+  to = "/.netlify/functions/api/billing/:splat"
   status = 200
   force = true
 
+# Health check
 [[redirects]]
   from = "/health"
-  to = "https://indian-ac-server.onrender.com/health"
-  status = 200
-
-# Redirect billing root to login
-[[redirects]]
-  from = "/billing"
-  to = "/index.html"
+  to = "/.netlify/functions/api/health"
   status = 200

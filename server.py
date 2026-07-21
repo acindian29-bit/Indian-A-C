@@ -16,12 +16,14 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BILLING_DIR = os.path.join(BASE_DIR, 'Billing system')
 ENCRYPTION_KEY_FILE = os.path.join(BASE_DIR, '.server_key')
 IS_VERCEL = os.environ.get('VERCEL', '') == '1'
+IS_NETLIFY = os.environ.get('NETLIFY', '') == 'true'
+IS_SERVERLESS = IS_VERCEL or IS_NETLIFY
 
 DATABASE_URL = os.environ.get('DATABASE_URL', '')
 TURSO_DATABASE_URL = os.environ.get('TURSO_DATABASE_URL', '')
 TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN', '')
 
-if not IS_VERCEL:
+if not IS_SERVERLESS:
     os.makedirs(os.path.join(BILLING_DIR, 'instance'), exist_ok=True)
 
 app = Flask(__name__, static_folder=os.path.join(BILLING_DIR, 'static'), template_folder=os.path.join(BILLING_DIR, 'templates'))
@@ -44,7 +46,7 @@ elif TURSO_DATABASE_URL and TURSO_AUTH_TOKEN:
         app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:////tmp/billing.db'
         app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
         app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {}
-elif IS_VERCEL:
+elif IS_SERVERLESS:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:////tmp/billing.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {}
@@ -89,7 +91,7 @@ def decrypt_data(encrypted, user_key=None):
         return Fernet(derive_user_key(user_key)).decrypt(encrypted).decode()
     return cipher_suite.decrypt(encrypted).decode()
 
-attendance_log_file = os.path.join(BASE_DIR, '.attendance_log.json') if not IS_VERCEL else None
+attendance_log_file = os.path.join(BASE_DIR, '.attendance_log.json') if not IS_SERVERLESS else None
 
 def log_attendance(username, system, role='user'):
     record = {
@@ -1966,7 +1968,7 @@ def api_clear_attendance():
 # ============================================
 USE_UPLOAD_SERVER = True
 UPLOAD_DIR = os.path.join(BASE_DIR, 'uploads')
-if not IS_VERCEL:
+if not IS_SERVERLESS:
     os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 def decrypt_client_payload(data):
@@ -2346,7 +2348,7 @@ def api_cloud_full_pull():
 # File Upload/Download for Staff Documents
 # ============================================
 UPLOAD_DIR = os.path.join(BASE_DIR, 'uploads')
-if not IS_VERCEL:
+if not IS_SERVERLESS:
     os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 @app.route('/api/upload', methods=['POST'])
@@ -2357,7 +2359,7 @@ def upload_file():
     if not f.filename:
         return jsonify({'success': False, 'error': 'No filename'}), 400
     import io
-    if IS_VERCEL:
+    if IS_SERVERLESS:
         return jsonify({'success': False, 'error': 'Upload requires local deployment'}), 503
     f.stream = io.BytesIO(file_data)
     f.save(os.path.join(UPLOAD_DIR, safe_name))
