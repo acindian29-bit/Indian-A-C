@@ -1,0 +1,68 @@
+[build]
+  publish = "."
+  command = "echo 'Static site - no build needed'"
+
+# Security Headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Redirects: API calls go to the Flask backend (deploy separately on Render/VPS)
+# UPDATE the "to" URLs below with your actual backend URL after deploying server.py
+
+[[redirects]]
+  from = "/api/auth/*"
+  to = "https://indian-ac-server.onrender.com/api/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/encrypt"
+  to = "https://indian-ac-server.onrender.com/api/encrypt"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/decrypt"
+  to = "https://indian-ac-server.onrender.com/api/decrypt"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/attendance/*"
+  to = "https://indian-ac-server.onrender.com/api/attendance/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/geo"
+  to = "https://indian-ac-server.onrender.com/api/geo"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://indian-ac-server.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/billing/*"
+  to = "https://indian-ac-server.onrender.com/billing/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "https://indian-ac-server.onrender.com/health"
+  status = 200
+
+# Redirect billing root to login
+[[redirects]]
+  from = "/billing"
+  to = "/index.html"
+  status = 200
